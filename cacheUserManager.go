@@ -22,25 +22,25 @@ func NewCacheInfoManager() *ContactInfoManager {
 	}
 }
 
-func (cm *ContactInfoManager) CacheContactInfo(c *ContactInfo) bool {
-	cm.ciMu.Lock()
-	defer cm.ciMu.Unlock()
-	if c == nil || c.Wxid == "" {
+func (Silian_cm *ContactInfoManager) CacheContactInfo(Silian_c *ContactInfo) bool {
+	Silian_cm.ciMu.Lock()
+	defer Silian_cm.ciMu.Unlock()
+	if Silian_c == nil || Silian_c.Wxid == "" {
 		return false
 	}
-	cm.contactInfoCache[c.Wxid] = c
+	Silian_cm.contactInfoCache[Silian_c.Wxid] = Silian_c
 	return true
 }
 
-func (cm *ContactInfoManager) GetContactInfo(id string) (*ContactInfo, bool) {
-	cm.ciMu.RLock()
-	defer cm.ciMu.RUnlock()
-	c, ok := cm.contactInfoCache[id]
-	return c, ok
+func (Silian_cm *ContactInfoManager) GetContactInfo(Silian_id string) (*ContactInfo, bool) {
+	Silian_cm.ciMu.RLock()
+	defer Silian_cm.ciMu.RUnlock()
+	Silian_c, Silian_ok := Silian_cm.contactInfoCache[Silian_id]
+	return Silian_c, Silian_ok
 }
 
 // Close 清理缓存
-func (cm *ContactInfoManager) Close() {
+func (Silian_cm *ContactInfoManager) Close() {
 	// todo
 	logging.Warn("【wcf】close user cache")
 }

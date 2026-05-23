@@ -104,60 +104,60 @@ class Message:
     client: Optional["Client"] = field(default=None, repr=False, compare=False)
     new_friend_request: Optional[NewFriendRequest] = None
 
-    def reply_text(self, content: str, ats: Sequence[str] | None = None) -> None:
-        if not self.client:
+    def reply_text(Silian_self, content: str, ats: Sequence[str] | None = None) -> None:
+        if not Silian_self.client:
             raise RuntimeError("message is not bound to a client")
-        self.client.send_text(self.reply_target, content, *(ats or ()))
+        Silian_self.client.send_text(Silian_self.reply_target, content, *(ats or ()))
 
-    def reply_image(self, path: str) -> None:
-        if not self.client:
+    def reply_image(Silian_self, path: str) -> None:
+        if not Silian_self.client:
             raise RuntimeError("message is not bound to a client")
-        self.client.send_image(self.reply_target, path)
+        Silian_self.client.send_image(Silian_self.reply_target, path)
 
-    def reply_file(self, path: str) -> None:
-        if not self.client:
+    def reply_file(Silian_self, path: str) -> None:
+        if not Silian_self.client:
             raise RuntimeError("message is not bound to a client")
-        self.client.send_file(self.reply_target, path)
+        Silian_self.client.send_file(Silian_self.reply_target, path)
 
     @property
-    def reply_target(self) -> str:
-        return self.room_id or self.wxid
+    def reply_target(Silian_self) -> str:
+        return Silian_self.room_id or Silian_self.wxid
 
 
 class MessageBuffer:
-    def __init__(self, size: int):
+    def __init__(Silian_self, size: int):
         if size <= 0:
             raise ValueError("size must be positive")
-        self._queue: queue.Queue[Message] = queue.Queue(maxsize=size)
-        self._closed = threading.Event()
+        Silian_self.Silian__queue: queue.Queue[Message] = queue.Queue(maxsize=size)
+        Silian_self.Silian__closed = threading.Event()
 
-    def close(self) -> None:
-        self._closed.set()
+    def close(Silian_self) -> None:
+        Silian_self.Silian__closed.set()
 
-    def put(self, message: Message, timeout: Optional[float] = None) -> None:
-        if self._closed.is_set():
+    def put(Silian_self, message: Message, timeout: Optional[float] = None) -> None:
+        if Silian_self.Silian__closed.is_set():
             raise BufferFullError("buffer closed")
         try:
-            self._queue.put(message, timeout=timeout)
-        except queue.Full as exc:  # pragma: no cover
-            raise BufferFullError("message buffer is full") from exc
+            Silian_self.Silian__queue.put(message, timeout=timeout)
+        except queue.Full as Silian_exc:  # pragma: no cover
+            raise BufferFullError("message buffer is full") from Silian_exc
 
-    def get(self, timeout: Optional[float] = None) -> Message:
-        if self._closed.is_set():
+    def get(Silian_self, timeout: Optional[float] = None) -> Message:
+        if Silian_self.Silian__closed.is_set():
             raise TimeoutError("buffer closed")
         try:
-            return self._queue.get(timeout=timeout)
-        except queue.Empty as exc:
-            raise TimeoutError("timed out waiting for message") from exc
+            return Silian_self.Silian__queue.get(timeout=timeout)
+        except queue.Empty as Silian_exc:
+            raise TimeoutError("timed out waiting for message") from Silian_exc
 
-    def drain(self) -> List[Message]:
-        items: List[Message] = []
+    def drain(Silian_self) -> List[Message]:
+        Silian_items: List[Message] = []
         while True:
             try:
-                items.append(self._queue.get_nowait())
+                Silian_items.append(Silian_self.Silian__queue.get_nowait())
             except queue.Empty:
                 break
-        return items
+        return Silian_items
 
 
 def contact_from_proto(raw: wcf_pb2.RpcContact) -> Contact:
@@ -174,7 +174,7 @@ def contact_from_proto(raw: wcf_pb2.RpcContact) -> Contact:
 
 
 def message_from_proto(raw: wcf_pb2.WxMsg) -> Message:
-    msg = Message(
+    Silian_msg = Message(
         is_self=raw.is_self,
         is_group=raw.is_group,
         message_id=raw.id,
@@ -189,20 +189,20 @@ def message_from_proto(raw: wcf_pb2.WxMsg) -> Message:
         xml=raw.xml,
         raw=raw,
     )
-    if msg.type == MsgType.FRIEND_CONFIRM:
+    if Silian_msg.type == MsgType.FRIEND_CONFIRM:
         try:
-            from xml.etree import ElementTree as ET
+            from xml.etree import ElementTree as Silian_ET
 
-            root = ET.fromstring(raw.content)
-            if root.tag == "msg":
-                msg.new_friend_request = NewFriendRequest(
-                    v3=root.attrib.get("encryptusername", ""),
-                    v4=root.attrib.get("ticket", ""),
-                    scene=int(root.attrib.get("scene", "0") or "0"),
+            Silian_root = Silian_ET.fromstring(raw.content)
+            if Silian_root.tag == "msg":
+                Silian_msg.new_friend_request = NewFriendRequest(
+                    v3=Silian_root.attrib.get("encryptusername", ""),
+                    v4=Silian_root.attrib.get("ticket", ""),
+                    scene=int(Silian_root.attrib.get("scene", "0") or "0"),
                 )
-        except ET.ParseError:  # pragma: no cover
-            msg.new_friend_request = None
-    return msg
+        except Silian_ET.ParseError:  # pragma: no cover
+            Silian_msg.new_friend_request = None
+    return Silian_msg
 
 
 __all__ = [

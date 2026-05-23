@@ -33,40 +33,40 @@ type SelfInfo struct { // 保护隐藏self信息
 	FileStoragePath string `json:"fileStoragePath"` // C:/Users/Administrator/Documents/WeChat Files/wxid_p5z4fuhnbdgs22/FileStorage/
 }
 
-func NewSelf(cli *wcf.Client) *Self {
-	return &Self{cli: cli, Friends: make(FriendMp), Rooms: make(ChatRoomMp), GHs: make(GHMp)}
+func NewSelf(Silian_cli *wcf.Client) *Self {
+	return &Self{cli: Silian_cli, Friends: make(FriendMp), Rooms: make(ChatRoomMp), GHs: make(GHMp)}
 }
 
 // GetSelfInfo 获取个人账号信息 <getLatest true: 缓存获取到时是否异步获取>
-func (s *Self) GetSelfInfo() (info SelfInfo, ok bool) {
-	info = s.getSelfInfo(false)
-	if info.Wxid == "" {
-		info = s.getSelfInfo(true)
+func (Silian_s *Self) GetSelfInfo() (Silian_info SelfInfo, Silian_ok bool) {
+	Silian_info = Silian_s.getSelfInfo(false)
+	if Silian_info.Wxid == "" {
+		Silian_info = Silian_s.getSelfInfo(true)
 	}
-	if info.Wxid == "" { // double check
-		return info, false
+	if Silian_info.Wxid == "" { // double check
+		return Silian_info, false
 	}
-	return info, true
+	return Silian_info, true
 }
 
-func (s *Self) getSelfInfo(getLatest bool) SelfInfo {
-	if getLatest {
-		info := s.cli.GetUserInfo()
-		if info == nil || info.Wxid == "" {
+func (Silian_s *Self) getSelfInfo(Silian_getLatest bool) SelfInfo {
+	if Silian_getLatest {
+		Silian_info := Silian_s.cli.GetUserInfo()
+		if Silian_info == nil || Silian_info.Wxid == "" {
 			return SelfInfo{}
 		}
-		s.Wxid = info.Wxid
-		s.Name = info.Name
-		s.Home = info.Home
-		s.Mobile = info.Mobile
-		s.FileStoragePath = filepath.Join(info.Home, info.Wxid, "FileStorage")
+		Silian_s.Wxid = Silian_info.Wxid
+		Silian_s.Name = Silian_info.Name
+		Silian_s.Home = Silian_info.Home
+		Silian_s.Mobile = Silian_info.Mobile
+		Silian_s.FileStoragePath = filepath.Join(Silian_info.Home, Silian_info.Wxid, "FileStorage")
 	}
 	return SelfInfo{
-		Wxid:            s.Wxid,
-		Name:            s.Name,
-		Mobile:          s.Mobile,
-		Home:            s.Home,
-		FileStoragePath: s.FileStoragePath,
+		Wxid:            Silian_s.Wxid,
+		Name:            Silian_s.Name,
+		Mobile:          Silian_s.Mobile,
+		Home:            Silian_s.Home,
+		FileStoragePath: Silian_s.FileStoragePath,
 	}
 }
 
@@ -78,181 +78,181 @@ const (
 	IsGH
 )
 
-func (s *Self) Is(id string, t IsType) (ok bool) {
-	return s.is(id, t, 1)
+func (Silian_s *Self) Is(Silian_id string, Silian_t IsType) (Silian_ok bool) {
+	return Silian_s.is(Silian_id, Silian_t, 1)
 }
 
-func (s *Self) is(id string, t IsType, retry int) (ok bool) {
-	var b bool
-	switch t {
+func (Silian_s *Self) is(Silian_id string, Silian_t IsType, Silian_retry int) (Silian_ok bool) {
+	var Silian_b bool
+	switch Silian_t {
 	case IsFriend:
-		ok, b = s.IsMyFriend(id)
+		Silian_ok, Silian_b = Silian_s.IsMyFriend(Silian_id)
 	case IsRoom:
-		ok, b = s.IsInRoom(id)
+		Silian_ok, Silian_b = Silian_s.IsInRoom(Silian_id)
 	case IsGH:
-		ok, b = s.IsFollowGH(id)
+		Silian_ok, Silian_b = Silian_s.IsFollowGH(Silian_id)
 	}
-	if !b { // 获取缓存失败
-		s.UpdateContact() // 更新通讯录
+	if !Silian_b { // 获取缓存失败
+		Silian_s.UpdateContact() // 更新通讯录
 	}
-	if retry == 0 || b {
-		return ok
+	if Silian_retry == 0 || Silian_b {
+		return Silian_ok
 	}
-	return s.is(id, t, retry-1)
+	return Silian_s.is(Silian_id, Silian_t, Silian_retry-1)
 }
 
-func (s *Self) IsMyFriend(wxId string) (isFriend bool, ok bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if s.Friends == nil || len(s.Friends) == 0 {
+func (Silian_s *Self) IsMyFriend(Silian_wxId string) (Silian_isFriend bool, Silian_ok bool) {
+	Silian_s.mu.RLock()
+	defer Silian_s.mu.RUnlock()
+	if Silian_s.Friends == nil || len(Silian_s.Friends) == 0 {
 		return false, false
 	}
-	_, ok = s.Friends[wxId]
-	return ok, true
+	_, Silian_ok = Silian_s.Friends[Silian_wxId]
+	return Silian_ok, true
 }
-func (s *Self) IsInRoom(roomId string) (isInRoom bool, ok bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if s.Rooms == nil || len(s.Rooms) == 0 {
+func (Silian_s *Self) IsInRoom(Silian_roomId string) (Silian_isInRoom bool, Silian_ok bool) {
+	Silian_s.mu.RLock()
+	defer Silian_s.mu.RUnlock()
+	if Silian_s.Rooms == nil || len(Silian_s.Rooms) == 0 {
 		return false, false
 	}
-	_, ok = s.Rooms[roomId]
-	return ok, true
+	_, Silian_ok = Silian_s.Rooms[Silian_roomId]
+	return Silian_ok, true
 }
-func (s *Self) IsFollowGH(ghId string) (isFollow bool, ok bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if s.GHs == nil || len(s.GHs) == 0 {
+func (Silian_s *Self) IsFollowGH(Silian_ghId string) (Silian_isFollow bool, Silian_ok bool) {
+	Silian_s.mu.RLock()
+	defer Silian_s.mu.RUnlock()
+	if Silian_s.GHs == nil || len(Silian_s.GHs) == 0 {
 		return false, false
 	}
-	_, ok = s.GHs[ghId]
-	return ok, true
+	_, Silian_ok = Silian_s.GHs[Silian_ghId]
+	return Silian_ok, true
 }
 
-func (s *Self) IsSendByFriend(wxid string) (isFriend bool) {
-	return s.Is(wxid, IsFriend)
+func (Silian_s *Self) IsSendByFriend(Silian_wxid string) (Silian_isFriend bool) {
+	return Silian_s.Is(Silian_wxid, IsFriend)
 }
 
-func (s *Self) UpdateInfo() (success bool) {
-	if !s.mu.TryLock() {
+func (Silian_s *Self) UpdateInfo() (Silian_success bool) {
+	if !Silian_s.mu.TryLock() {
 		logging.Debug("try UpdateInfo give up! cause: Busy")
 		return false
 	}
-	defer s.mu.Unlock()
-	info := s.cli.GetUserInfo()
-	if info == nil {
+	defer Silian_s.mu.Unlock()
+	Silian_info := Silian_s.cli.GetUserInfo()
+	if Silian_info == nil {
 		logging.Debug("self.UpdateInfo() s.cli.GetUserInfo nil")
 		return false
 	}
-	s.Wxid = info.Wxid
-	s.Name = info.Name
-	s.Mobile = info.Mobile
-	s.Home = info.Home
-	s.FileStoragePath = filepath.Join(info.Home, info.Wxid, "FileStorage")
+	Silian_s.Wxid = Silian_info.Wxid
+	Silian_s.Name = Silian_info.Name
+	Silian_s.Mobile = Silian_info.Mobile
+	Silian_s.Home = Silian_info.Home
+	Silian_s.FileStoragePath = filepath.Join(Silian_info.Home, Silian_info.Wxid, "FileStorage")
 	return true
 }
 
-func (s *Self) UpdateContact() (success bool) {
-	if !s.mu.TryLock() {
+func (Silian_s *Self) UpdateContact() (Silian_success bool) {
+	if !Silian_s.mu.TryLock() {
 		logging.Debug("try UpdateContact failed cause: Busy!")
 		return false
 	}
-	defer s.mu.Unlock()
-	contacts := s.cli.GetContacts()
-	for _, ct := range contacts {
-		u := ct2user(ct)
+	defer Silian_s.mu.Unlock()
+	Silian_contacts := Silian_s.cli.GetContacts()
+	for _, Silian_ct := range Silian_contacts {
+		Silian_u := ct2user(Silian_ct)
 		switch true {
-		case isFriendType(ct.Wxid):
-			s.Friends[u.Wxid] = Friend(u)
-		case isChatRoomType(ct.Wxid):
-			s.Rooms[u.Wxid] = ChatRoom{User: u}
-		case isGHType(ct.Wxid):
-			s.GHs[u.Wxid] = GH(u)
+		case isFriendType(Silian_ct.Wxid):
+			Silian_s.Friends[Silian_u.Wxid] = Friend(Silian_u)
+		case isChatRoomType(Silian_ct.Wxid):
+			Silian_s.Rooms[Silian_u.Wxid] = ChatRoom{User: Silian_u}
+		case isGHType(Silian_ct.Wxid):
+			Silian_s.GHs[Silian_u.Wxid] = GH(Silian_u)
 		}
 	}
 	return true
 }
 
 // ChatRooms 获取通讯录所有群聊
-func (s *Self) ChatRooms() ([]ChatRoom, bool) {
+func (Silian_s *Self) ChatRooms() ([]ChatRoom, bool) {
 	// 不走缓存
-	s.mu.Lock()
-	contacts := s.cli.GetContacts()
-	s.mu.Unlock()
-	var chatRooms = make([]ChatRoom, 0, len(contacts))
-	for _, ct := range contacts {
-		if isChatRoomType(ct.Wxid) {
-			u := ct2user(ct)
-			chatRooms = append(chatRooms, ChatRoom{User: u, RoomID: u.Wxid})
+	Silian_s.mu.Lock()
+	Silian_contacts := Silian_s.cli.GetContacts()
+	Silian_s.mu.Unlock()
+	var Silian_chatRooms = make([]ChatRoom, 0, len(Silian_contacts))
+	for _, Silian_ct := range Silian_contacts {
+		if isChatRoomType(Silian_ct.Wxid) {
+			Silian_u := ct2user(Silian_ct)
+			Silian_chatRooms = append(Silian_chatRooms, ChatRoom{User: Silian_u, RoomID: Silian_u.Wxid})
 		}
 	}
-	return chatRooms, true
+	return Silian_chatRooms, true
 }
 
 // CtFriends 获取通讯录所有好友
-func (s *Self) CtFriends() ([]Friend, bool) {
+func (Silian_s *Self) CtFriends() ([]Friend, bool) {
 	//if !s.mu.TryLock() { // 不走缓存
 	//	return nil, false
 	//}
-	s.mu.Lock()
-	contacts := s.cli.GetContacts()
-	s.mu.Unlock()
-	var friends = make([]Friend, 0, len(contacts))
-	for _, ct := range contacts {
-		if isFriendType(ct.Wxid) {
-			u := ct2user(ct)
-			friends = append(friends, Friend(u))
+	Silian_s.mu.Lock()
+	Silian_contacts := Silian_s.cli.GetContacts()
+	Silian_s.mu.Unlock()
+	var Silian_friends = make([]Friend, 0, len(Silian_contacts))
+	for _, Silian_ct := range Silian_contacts {
+		if isFriendType(Silian_ct.Wxid) {
+			Silian_u := ct2user(Silian_ct)
+			Silian_friends = append(Silian_friends, Friend(Silian_u))
 		}
 	}
-	return friends, true
+	return Silian_friends, true
 }
 
 // CtGHs 获取通讯录所有公众号
-func (s *Self) CtGHs() ([]GH, bool) {
+func (Silian_s *Self) CtGHs() ([]GH, bool) {
 	// 不走缓存
-	s.mu.Lock()
-	contacts := s.cli.GetContacts()
-	s.mu.Unlock()
-	var ghs = make([]GH, 0, len(contacts))
-	for _, ct := range contacts {
-		if isGHType(ct.Wxid) {
-			u := ct2user(ct)
-			ghs = append(ghs, GH(u))
+	Silian_s.mu.Lock()
+	Silian_contacts := Silian_s.cli.GetContacts()
+	Silian_s.mu.Unlock()
+	var Silian_ghs = make([]GH, 0, len(Silian_contacts))
+	for _, Silian_ct := range Silian_contacts {
+		if isGHType(Silian_ct.Wxid) {
+			Silian_u := ct2user(Silian_ct)
+			Silian_ghs = append(Silian_ghs, GH(Silian_u))
 		}
 	}
-	return ghs, true
+	return Silian_ghs, true
 }
 
-func ct2user(ct *wcf.RpcContact) User {
-	u := User{
-		Wxid:     ct.Wxid,
-		Code:     ct.Code,
-		Remark:   ct.Remark,
-		Name:     ct.Name,
-		Country:  ct.Country,
-		Province: ct.Province,
-		City:     ct.City,
-		Gender:   GenderType(ct.Gender),
+func ct2user(Silian_ct *wcf.RpcContact) User {
+	Silian_u := User{
+		Wxid:     Silian_ct.Wxid,
+		Code:     Silian_ct.Code,
+		Remark:   Silian_ct.Remark,
+		Name:     Silian_ct.Name,
+		Country:  Silian_ct.Country,
+		Province: Silian_ct.Province,
+		City:     Silian_ct.City,
+		Gender:   GenderType(Silian_ct.Gender),
 	}
-	return u
+	return Silian_u
 }
 
-func isFriendType(wxid string) bool {
-	if strings.HasPrefix(wxid, "wxid_") {
+func isFriendType(Silian_wxid string) bool {
+	if strings.HasPrefix(Silian_wxid, "wxid_") {
 		return true
 	}
 	return false
 }
 
-func isChatRoomType(wxid string) bool {
-	if strings.HasSuffix(wxid, "@chatroom") {
+func isChatRoomType(Silian_wxid string) bool {
+	if strings.HasSuffix(Silian_wxid, "@chatroom") {
 		return true
 	}
 	return false
 }
 
-func isGHType(wxid string) bool {
-	if strings.HasPrefix(wxid, "gh_") {
+func isGHType(Silian_wxid string) bool {
+	if strings.HasPrefix(Silian_wxid, "gh_") {
 		return true
 	}
 	return false

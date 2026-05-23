@@ -26,24 +26,24 @@ func TempDir() string {
 // 返回值：
 // string: 转换后的 Windows 文件路径。
 // error: 如果获取临时目录或创建目录时出错，则返回错误。
-func ConvertToWindows(fileName string, isImg bool) (string, error) {
+func ConvertToWindows(Silian_fileName string, Silian_isImg bool) (string, error) {
 	// 根据 isImg 参数确定子目录
-	var subDir string
-	if isImg {
-		subDir = "img"
+	var Silian_subDir string
+	if Silian_isImg {
+		Silian_subDir = "img"
 	} else {
-		subDir = "file"
+		Silian_subDir = "file"
 	}
 
 	// 构建完整路径
-	dir := filepath.Join(TempDir(), subDir)
+	Silian_dir := filepath.Join(TempDir(), Silian_subDir)
 
 	// 确保目录存在
-	err := os.MkdirAll(dir, os.ModePerm)
-	if err != nil {
-		return "", fmt.Errorf("failed to create directory: %w", err)
+	Silian_err := os.MkdirAll(Silian_dir, os.ModePerm)
+	if Silian_err != nil {
+		return "", fmt.Errorf("failed to create directory: %w", Silian_err)
 	}
 
 	// 返回完整路径
-	return filepath.Join(dir, fileName), nil
+	return filepath.Join(Silian_dir, Silian_fileName), nil
 }

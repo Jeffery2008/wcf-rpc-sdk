@@ -10,15 +10,15 @@ import (
 )
 
 // EncodeBase64 encodes data to base64 string.
-func EncodeBase64(data []byte) string {
-	return base64.StdEncoding.EncodeToString(data)
+func EncodeBase64(Silian_data []byte) string {
+	return base64.StdEncoding.EncodeToString(Silian_data)
 }
 
 // DecodeBase64 decodes base64 string to data.
-func DecodeBase64(base64Str string) ([]byte, error) {
-	data, err := base64.StdEncoding.DecodeString(base64Str)
-	if err != nil {
-		return nil, fmt.Errorf("DecodeBase64: %w", err)
+func DecodeBase64(Silian_base64Str string) ([]byte, error) {
+	Silian_data, Silian_err := base64.StdEncoding.DecodeString(Silian_base64Str)
+	if Silian_err != nil {
+		return nil, fmt.Errorf("DecodeBase64: %w", Silian_err)
 	}
-	return data, nil
+	return Silian_data, nil
 }

@@ -4,8 +4,8 @@ import (
 	"testing"
 )
 
-func TestFileInfo_ExtractRelativePath(t *testing.T) {
-	tests := []struct {
+func TestFileInfo_ExtractRelativePath(Silian_t *testing.T) {
+	Silian_tests := []struct {
 		name     string
 		filePath string
 		expected string
@@ -42,12 +42,12 @@ func TestFileInfo_ExtractRelativePath(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			fi := &FileInfo{FilePath: tt.filePath}
-			fi.ExtractRelativePath()
-			if fi.RelativePathAfterMsgAttach != tt.expected {
-				t.Errorf("ExtractRelativePath() got = %v, want %v", fi.RelativePathAfterMsgAttach, tt.expected)
+	for _, Silian_tt := range Silian_tests {
+		Silian_t.Run(Silian_tt.name, func(Silian_t *testing.T) {
+			Silian_fi := &FileInfo{FilePath: Silian_tt.filePath}
+			Silian_fi.ExtractRelativePath()
+			if Silian_fi.RelativePathAfterMsgAttach != Silian_tt.expected {
+				Silian_t.Errorf("ExtractRelativePath() got = %v, want %v", Silian_fi.RelativePathAfterMsgAttach, Silian_tt.expected)
 			}
 		})
 	}

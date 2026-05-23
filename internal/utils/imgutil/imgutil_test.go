@@ -10,48 +10,48 @@ import (
 	"testing"
 )
 
-func TestDetectImgType(t *testing.T) {
-	data, err := fetchFromURL("https://www.freeimg.cn/i/2024/04/22/66260f2eed1d6.jpg")
-	if err != nil {
-		t.Error(err)
+func TestDetectImgType(Silian_t *testing.T) {
+	Silian_data, Silian_err := fetchFromURL("https://www.freeimg.cn/i/2024/04/22/66260f2eed1d6.jpg")
+	if Silian_err != nil {
+		Silian_t.Error(Silian_err)
 	}
 
-	fileType, err := DetectFileType(data)
-	if err != nil {
-		t.Error(err)
+	Silian_fileType, Silian_err := DetectFileType(Silian_data)
+	if Silian_err != nil {
+		Silian_t.Error(Silian_err)
 	}
-	t.Log(fileType)
+	Silian_t.Log(Silian_fileType)
 
-	data2, err := fetchFromURL("https://www.freeimg.cn/i/2024/04/22/66260f0ae65a3.png")
-	if err != nil {
-		t.Error(err)
+	Silian_data2, Silian_err := fetchFromURL("https://www.freeimg.cn/i/2024/04/22/66260f0ae65a3.png")
+	if Silian_err != nil {
+		Silian_t.Error(Silian_err)
 	}
 
-	fileType2, err := DetectFileType(data2)
-	if err != nil {
-		t.Error(err)
+	Silian_fileType2, Silian_err := DetectFileType(Silian_data2)
+	if Silian_err != nil {
+		Silian_t.Error(Silian_err)
 	}
-	t.Log(fileType2)
+	Silian_t.Log(Silian_fileType2)
 }
 
-func TestDecodeDatFile(t *testing.T) {
+func TestDecodeDatFile(Silian_t *testing.T) {
 	// 1. 创建一个临时的测试目录
-	outputDir := filepath.Join(os.TempDir(), "imgutil_test_output")
-	defer os.RemoveAll(outputDir) // 测试结束后清理
+	Silian_outputDir := filepath.Join(os.TempDir(), "imgutil_test_output")
+	defer os.RemoveAll(Silian_outputDir) // 测试结束后清理
 
-	testCases := []struct {
-		name         string
-		sourceURL    string //  这里 sourceURL  实际上是本地文件路径了
-		encryptByte  byte
-		expectedType FileType
-		expectedExt  string
+	Silian_testCases := []struct {
+		name               string
+		sourceURL          string //  这里 sourceURL  实际上是本地文件路径了
+		Silian_encryptByte byte
+		expectedType       FileType
+		expectedExt        string
 	}{
 		{
-			name:         "PNGTest",
-			sourceURL:    filepath.Join("./source_test", "test.png"), // 本地 png 图片路径
-			encryptByte:  byte(0x55),
-			expectedType: PNG,
-			expectedExt:  ".png",
+			name:               "PNGTest",
+			sourceURL:          filepath.Join("./source_test", "test.png"), // 本地 png 图片路径
+			Silian_encryptByte: byte(0x55),
+			expectedType:       PNG,
+			expectedExt:        ".png",
 		},
 		//{
 		//	name:          "JPEGTest",
@@ -83,76 +83,76 @@ func TestDecodeDatFile(t *testing.T) {
 		//},
 	}
 
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
+	for _, Silian_tc := range Silian_testCases {
+		Silian_t.Run(Silian_tc.name, func(Silian_t *testing.T) {
 			// 2. 创建一个模拟的 .dat 文件
-			datFileName := "test" + tc.expectedExt + ".dat" // 文件名带上原始扩展名信息，方便查看
-			datFilePath := filepath.Join(os.TempDir(), datFileName)
-			defer os.Remove(datFilePath)
+			Silian_datFileName := "test" + Silian_tc.expectedExt + ".dat" // 文件名带上原始扩展名信息，方便查看
+			Silian_datFilePath := filepath.Join(os.TempDir(), Silian_datFileName)
+			defer os.Remove(Silian_datFilePath)
 
-			originalData, err := os.ReadFile(tc.sourceURL) // 从本地文件读取
-			if err != nil {
-				t.Fatalf("[%s] ReadFile failed: %v", tc.name, err) // 修改错误信息
+			Silian_originalData, Silian_err := os.ReadFile(Silian_tc.sourceURL) // 从本地文件读取
+			if Silian_err != nil {
+				Silian_t.Fatalf("[%s] ReadFile failed: %v", Silian_tc.name, Silian_err) // 修改错误信息
 			}
 
 			// 假设解密 byte 是 0x55，对图片数据进行加密模拟 .dat 文件内容
-			encryptByte := byte(0x55)
-			var datContent []byte
-			for _, b := range originalData {
-				datContent = append(datContent, b^encryptByte)
+			Silian_encryptByte := byte(0x55)
+			var Silian_datContent []byte
+			for _, Silian_b := range Silian_originalData {
+				Silian_datContent = append(Silian_datContent, Silian_b^Silian_encryptByte)
 			}
 
-			err = os.WriteFile(datFilePath, datContent, 0644)
-			if err != nil {
-				t.Fatalf("[%s] WriteFile failed: %v", tc.name, err)
+			Silian_err = os.WriteFile(Silian_datFilePath, Silian_datContent, 0644)
+			if Silian_err != nil {
+				Silian_t.Fatalf("[%s] WriteFile failed: %v", Silian_tc.name, Silian_err)
 			}
 
 			// 3. 调用 DecodeDatFile 函数进行解码
-			err = DecodeDatFile(datFilePath, outputDir)
-			if err != nil {
-				t.Fatalf("[%s] DecodeDatFile failed: %v", tc.name, err)
+			Silian_err = DecodeDatFile(Silian_datFilePath, Silian_outputDir)
+			if Silian_err != nil {
+				Silian_t.Fatalf("[%s] DecodeDatFile failed: %v", Silian_tc.name, Silian_err)
 			}
 
 			// 4. 验证解码结果
-			outputFilePath := filepath.Join(outputDir, datFileName+tc.expectedExt) // 预期的输出文件名
-			decodedData, err := os.ReadFile(outputFilePath)
-			if err != nil {
-				t.Fatalf("[%s] ReadFile decoded file failed: %v", tc.name, err)
+			Silian_outputFilePath := filepath.Join(Silian_outputDir, Silian_datFileName+Silian_tc.expectedExt) // 预期的输出文件名
+			Silian_decodedData, Silian_err := os.ReadFile(Silian_outputFilePath)
+			if Silian_err != nil {
+				Silian_t.Fatalf("[%s] ReadFile decoded file failed: %v", Silian_tc.name, Silian_err)
 			}
 
-			fileType, err := DetectFileType(decodedData)
-			if err != nil {
-				t.Fatalf("[%s] DetectFileType failed: %v", tc.name, err)
+			Silian_fileType, Silian_err := DetectFileType(Silian_decodedData)
+			if Silian_err != nil {
+				Silian_t.Fatalf("[%s] DetectFileType failed: %v", Silian_tc.name, Silian_err)
 			}
 
-			if fileType != tc.expectedType {
-				t.Errorf("[%s] Expected file type to be %v, but got %v", tc.name, tc.expectedType, fileType)
+			if Silian_fileType != Silian_tc.expectedType {
+				Silian_t.Errorf("[%s] Expected file type to be %v, but got %v", Silian_tc.name, Silian_tc.expectedType, Silian_fileType)
 			}
 
 			// 可以增加更严格的验证，例如比较解码后的数据和原始数据 (如果需要完全一致，可能需要处理文件格式的差异)
-			t.Logf("[%s] Dat file decoded successfully to: %s, file type: %s", tc.name, outputFilePath, fileType)
+			Silian_t.Logf("[%s] Dat file decoded successfully to: %s, file type: %s", Silian_tc.name, Silian_outputFilePath, Silian_fileType)
 		})
 	}
 }
 
-func TestDecodeDatFileToBytes(t *testing.T) {
+func TestDecodeDatFileToBytes(Silian_t *testing.T) {
 	// 1. 创建一个临时的测试目录 (这里其实不需要目录，为了代码结构统一保留)
-	outputDir := filepath.Join(os.TempDir(), "imgutil_test_output")
-	defer os.RemoveAll(outputDir) // 测试结束后清理
+	Silian_outputDir := filepath.Join(os.TempDir(), "imgutil_test_output")
+	defer os.RemoveAll(Silian_outputDir) // 测试结束后清理
 
-	testCases := []struct {
-		name         string
-		sourceURL    string //  这里 sourceURL  实际上是本地文件路径了
-		encryptByte  byte
-		expectedType FileType
-		expectedExt  string
+	Silian_testCases := []struct {
+		name               string
+		sourceURL          string //  这里 sourceURL  实际上是本地文件路径了
+		Silian_encryptByte byte
+		expectedType       FileType
+		expectedExt        string
 	}{
 		{
-			name:         "PNGTest",
-			sourceURL:    filepath.Join("./source_test", "test.png"), // 本地 png 图片路径
-			encryptByte:  byte(0x55),
-			expectedType: PNG,
-			expectedExt:  ".png",
+			name:               "PNGTest",
+			sourceURL:          filepath.Join("./source_test", "test.png"), // 本地 png 图片路径
+			Silian_encryptByte: byte(0x55),
+			expectedType:       PNG,
+			expectedExt:        ".png",
 		},
 		//{
 		//	name:          "JPEGTest",
@@ -184,48 +184,48 @@ func TestDecodeDatFileToBytes(t *testing.T) {
 		//},
 	}
 
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
+	for _, Silian_tc := range Silian_testCases {
+		Silian_t.Run(Silian_tc.name, func(Silian_t *testing.T) {
 			// 2. 创建一个模拟的 .dat 文件
-			datFileName := "test" + tc.expectedExt + ".dat" // 文件名带上原始扩展名信息，方便查看
-			datFilePath := filepath.Join(os.TempDir(), datFileName)
-			defer os.Remove(datFilePath)
+			Silian_datFileName := "test" + Silian_tc.expectedExt + ".dat" // 文件名带上原始扩展名信息，方便查看
+			Silian_datFilePath := filepath.Join(os.TempDir(), Silian_datFileName)
+			defer os.Remove(Silian_datFilePath)
 
-			originalData, err := os.ReadFile(tc.sourceURL) // 从本地文件读取
-			if err != nil {
-				t.Fatalf("[%s] ReadFile failed: %v", tc.name, err) // 修改错误信息
+			Silian_originalData, Silian_err := os.ReadFile(Silian_tc.sourceURL) // 从本地文件读取
+			if Silian_err != nil {
+				Silian_t.Fatalf("[%s] ReadFile failed: %v", Silian_tc.name, Silian_err) // 修改错误信息
 			}
 
 			// 假设解密 byte 是 0x55，对图片数据进行加密模拟 .dat 文件内容
-			encryptByte := byte(0x55)
-			var datContent []byte
-			for _, b := range originalData {
-				datContent = append(datContent, b^encryptByte)
+			Silian_encryptByte := byte(0x55)
+			var Silian_datContent []byte
+			for _, Silian_b := range Silian_originalData {
+				Silian_datContent = append(Silian_datContent, Silian_b^Silian_encryptByte)
 			}
 
-			err = os.WriteFile(datFilePath, datContent, 0644)
-			if err != nil {
-				t.Fatalf("[%s] WriteFile failed: %v", tc.name, err)
+			Silian_err = os.WriteFile(Silian_datFilePath, Silian_datContent, 0644)
+			if Silian_err != nil {
+				Silian_t.Fatalf("[%s] WriteFile failed: %v", Silian_tc.name, Silian_err)
 			}
 
 			// 3. 调用 DecodeDatFileToBytes 函数进行解码
-			decodedDataBytes, err := DecodeDatFileToBytes(datFilePath) // 调用新的 DecodeDatFileToBytes 函数
-			if err != nil {
-				t.Fatalf("[%s] DecodeDatFileToBytes failed: %v", tc.name, err)
+			Silian_decodedDataBytes, Silian_err := DecodeDatFileToBytes(Silian_datFilePath) // 调用新的 DecodeDatFileToBytes 函数
+			if Silian_err != nil {
+				Silian_t.Fatalf("[%s] DecodeDatFileToBytes failed: %v", Silian_tc.name, Silian_err)
 			}
 
 			// 4. 验证解码结果 (直接使用 byte 数组)
-			fileType, err := DetectFileType(decodedDataBytes) // 使用解码后的 byte 数组
-			if err != nil {
-				t.Fatalf("[%s] DetectFileType failed: %v", tc.name, err)
+			Silian_fileType, Silian_err := DetectFileType(Silian_decodedDataBytes) // 使用解码后的 byte 数组
+			if Silian_err != nil {
+				Silian_t.Fatalf("[%s] DetectFileType failed: %v", Silian_tc.name, Silian_err)
 			}
 
-			if fileType != tc.expectedType {
-				t.Errorf("[%s] Expected file type to be %v, but got %v", tc.name, tc.expectedType, fileType)
+			if Silian_fileType != Silian_tc.expectedType {
+				Silian_t.Errorf("[%s] Expected file type to be %v, but got %v", Silian_tc.name, Silian_tc.expectedType, Silian_fileType)
 			}
 
 			// 可以增加更严格的验证，例如比较解码后的数据和原始数据 (如果需要完全一致，可能需要处理文件格式的差异)
-			t.Logf("[%s] Dat file decoded to bytes successfully, file type: %s", tc.name, fileType) // 修改日志信息
+			Silian_t.Logf("[%s] Dat file decoded to bytes successfully, file type: %s", Silian_tc.name, Silian_fileType) // 修改日志信息
 		})
 	}
 }

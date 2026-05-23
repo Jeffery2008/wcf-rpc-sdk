@@ -36,31 +36,31 @@ type meta struct {
 }
 
 // ReplyText 回复文本
-func (m *meta) ReplyText(content string, ats ...string) error {
-	return m.cli.SendText(m.sender, content, ats...)
+func (Silian_m *meta) ReplyText(Silian_content string, Silian_ats ...string) error {
+	return Silian_m.cli.SendText(Silian_m.sender, Silian_content, Silian_ats...)
 }
 
 // ReplyImage 回复图片
-func (m *meta) ReplyImage(src string) error {
-	return m.cli.SendImage(m.sender, src)
+func (Silian_m *meta) ReplyImage(Silian_src string) error {
+	return Silian_m.cli.SendImage(Silian_m.sender, Silian_src)
 }
 
 // ReplyFile 回复文件
-func (m *meta) ReplyFile(src string) error {
-	return m.cli.SendFile(m.sender, src)
+func (Silian_m *meta) ReplyFile(Silian_src string) error {
+	return Silian_m.cli.SendFile(Silian_m.sender, Silian_src)
 }
 
 // AcceptNewFriend 通过好友请求
-func (m *meta) AcceptNewFriend(req NewFriendReq) bool {
-	return m.cli.AcceptNewFriend(req)
+func (Silian_m *meta) AcceptNewFriend(Silian_req NewFriendReq) bool {
+	return Silian_m.cli.AcceptNewFriend(Silian_req)
 }
 
 // IsSendByFriend 是否好友发送的消息
-func (m *meta) IsSendByFriend() bool {
-	if m.rawMsg.IsSelf {
+func (Silian_m *meta) IsSendByFriend() bool {
+	if Silian_m.rawMsg.IsSelf {
 		return false
 	}
-	return m.self.IsSendByFriend(m.rawMsg.WxId) // todo 这边本意是区分群聊、公众号、好友 但是群聊消息中的wxId不为空，当前意思是判断是否好友的消息
+	return Silian_m.self.IsSendByFriend(Silian_m.rawMsg.WxId) // todo 这边本意是区分群聊、公众号、好友 但是群聊消息中的wxId不为空，当前意思是判断是否好友的消息
 }
 
 type Message struct {
@@ -105,62 +105,62 @@ type FileInfo struct {
 }
 
 // DecryptImg 解析图片信息
-func (fi *FileInfo) DecryptImg() (err error) {
-	fi.Data, err = imgutil.DecodeDatFileToBytes(fi.FilePath)
-	if err != nil {
-		return fmt.Errorf("decrypt img error: %w", err)
+func (Silian_fi *FileInfo) DecryptImg() (Silian_err error) {
+	Silian_fi.Data, Silian_err = imgutil.DecodeDatFileToBytes(Silian_fi.FilePath)
+	if Silian_err != nil {
+		return fmt.Errorf("decrypt img error: %w", Silian_err)
 	}
-	fileType, err := imgutil.DetectFileType(fi.Data)
-	if err != nil {
-		logging.WarnWithErr(err, "detect file type")
+	Silian_fileType, Silian_err := imgutil.DetectFileType(Silian_fi.Data)
+	if Silian_err != nil {
+		logging.WarnWithErr(Silian_err, "detect file type")
 	}
-	fi.FileExt = string(fileType)
+	Silian_fi.FileExt = string(Silian_fileType)
 	return nil
 }
 
 // ExtractRelativePath 提取路径后缀
-func (fi *FileInfo) ExtractRelativePath() string {
-	if fi.RelativePathAfterMsgAttach != "" {
-		return fi.RelativePathAfterMsgAttach
+func (Silian_fi *FileInfo) ExtractRelativePath() string {
+	if Silian_fi.RelativePathAfterMsgAttach != "" {
+		return Silian_fi.RelativePathAfterMsgAttach
 	}
-	msgAttachIndex := strings.Index(fi.FilePath, "MsgAttach")
-	if msgAttachIndex != -1 {
-		relativePath := fi.FilePath[msgAttachIndex+len("MsgAttach"):]
+	Silian_msgAttachIndex := strings.Index(Silian_fi.FilePath, "MsgAttach")
+	if Silian_msgAttachIndex != -1 {
+		Silian_relativePath := Silian_fi.FilePath[Silian_msgAttachIndex+len("MsgAttach"):]
 		// 使用 filepath.Join 确保路径以 / 开头 (如果需要) 并进行清理
-		extractedPath := filepath.Join("/", relativePath) //  "/" 作为第一个参数，确保路径是绝对路径 (相对 MsgAttach 而言)
+		Silian_extractedPath := filepath.Join("/", Silian_relativePath) //  "/" 作为第一个参数，确保路径是绝对路径 (相对 MsgAttach 而言)
 		// 注意: filepath.Join 会清理路径，例如将 "//" 变为 "/"
-		fi.RelativePathAfterMsgAttach = filepath.ToSlash(extractedPath) // 使用 filepath.ToSlash 转换为正斜杠
-		return fi.RelativePathAfterMsgAttach
+		Silian_fi.RelativePathAfterMsgAttach = filepath.ToSlash(Silian_extractedPath) // 使用 filepath.ToSlash 转换为正斜杠
+		return Silian_fi.RelativePathAfterMsgAttach
 	}
 	return ""
 }
 
 // ReplyText 回复文本
-func (m *Message) ReplyText(content string, ats ...string) error {
-	return m.meta.ReplyText(content, ats...)
+func (Silian_m *Message) ReplyText(Silian_content string, Silian_ats ...string) error {
+	return Silian_m.meta.ReplyText(Silian_content, Silian_ats...)
 }
 
 // ReplyImage 回复图片
-func (m *Message) ReplyImage(src string) error {
-	return m.meta.ReplyImage(src)
+func (Silian_m *Message) ReplyImage(Silian_src string) error {
+	return Silian_m.meta.ReplyImage(Silian_src)
 }
 
 // ReplyFile 回复文件
-func (m *Message) ReplyFile(src string) error {
-	return m.meta.ReplyFile(src)
+func (Silian_m *Message) ReplyFile(Silian_src string) error {
+	return Silian_m.meta.ReplyFile(Silian_src)
 }
 
 // IsSendByFriend 是否为好友的消息
-func (m *Message) IsSendByFriend() bool {
-	return m.meta.IsSendByFriend()
+func (Silian_m *Message) IsSendByFriend() bool {
+	return Silian_m.meta.IsSendByFriend()
 }
 
 // AcceptNewFriend 通过好友请求
-func (m *Message) AcceptNewFriend() bool {
-	if m.NewFriendReq == nil {
+func (Silian_m *Message) AcceptNewFriend() bool {
+	if Silian_m.NewFriendReq == nil {
 		return false
 	}
-	return m.meta.AcceptNewFriend(*m.NewFriendReq)
+	return Silian_m.meta.AcceptNewFriend(*Silian_m.NewFriendReq)
 }
 
 type MessageBuffer struct {
@@ -168,25 +168,25 @@ type MessageBuffer struct {
 }
 
 // NewMessageBuffer 创建消息缓冲区 <缓冲大小>
-func NewMessageBuffer(bufferSize int) *MessageBuffer {
-	mb := &MessageBuffer{
-		msgCH: make(chan *Message, bufferSize),
+func NewMessageBuffer(Silian_bufferSize int) *MessageBuffer {
+	Silian_mb := &MessageBuffer{
+		msgCH: make(chan *Message, Silian_bufferSize),
 	}
-	return mb
+	return Silian_mb
 }
 
 // Put 向缓冲区中添加消息
-func (mb *MessageBuffer) Put(ctx context.Context, msg *Message) error {
-	retries := 3
-	for i := 0; i < retries; i++ {
+func (Silian_mb *MessageBuffer) Put(Silian_ctx context.Context, Silian_msg *Message) error {
+	Silian_retries := 3
+	for Silian_i := 0; Silian_i < Silian_retries; Silian_i++ {
 		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case mb.msgCH <- msg:
-			logging.Debug("put message to buffer", map[string]interface{}{"msg": msg})
+		case <-Silian_ctx.Done():
+			return Silian_ctx.Err()
+		case Silian_mb.msgCH <- Silian_msg:
+			logging.Debug("put message to buffer", map[string]interface{}{"msg": Silian_msg})
 			return nil
 		default:
-			logging.Warn("message buffer is full, retrying", map[string]interface{}{fmt.Sprintf("%d", i+1): retries})
+			logging.Warn("message buffer is full, retrying", map[string]interface{}{fmt.Sprintf("%d", Silian_i+1): Silian_retries})
 		}
 
 		//// Optional: add a small delay before retrying to prevent busy-waiting
@@ -196,13 +196,13 @@ func (mb *MessageBuffer) Put(ctx context.Context, msg *Message) error {
 }
 
 // Get 获取消息（阻塞等待）
-func (mb *MessageBuffer) Get(ctx context.Context) (*Message, error) {
+func (Silian_mb *MessageBuffer) Get(Silian_ctx context.Context) (*Message, error) {
 	select {
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	case msg := <-mb.msgCH:
-		logging.Debug("retrieved message pair from buffer", map[string]interface{}{"msg": msg})
-		return msg, nil
+	case <-Silian_ctx.Done():
+		return nil, Silian_ctx.Err()
+	case Silian_msg := <-Silian_mb.msgCH:
+		logging.Debug("retrieved message pair from buffer", map[string]interface{}{"msg": Silian_msg})
+		return Silian_msg, nil
 	}
 }
 
@@ -247,94 +247,94 @@ type RoomData struct {
 }
 
 // AnalyseMemberAt 检查并生成成员@情况
-func (rd *RoomData) AnalyseMemberAt(selfWxid string, content string) {
-	if selfWxid == "" {
-		logging.Error("analyse member at wxid error", map[string]interface{}{"wxid": selfWxid})
+func (Silian_rd *RoomData) AnalyseMemberAt(Silian_selfWxid string, Silian_content string) {
+	if Silian_selfWxid == "" {
+		logging.Error("analyse member at wxid error", map[string]interface{}{"wxid": Silian_selfWxid})
 		return
 	}
-	if rd.Members == nil || len(rd.Members) == 0 {
+	if Silian_rd.Members == nil || len(Silian_rd.Members) == 0 {
 		return
 	}
 	// 获取消息中艾特成员的成员名
-	re := regexp.MustCompile(`@([\s\S]+?) `)
-	matches := re.FindAllStringSubmatch(content, -1)
-	atNameList := make([]string, len(matches))
-	rd.AtedMSequence = make([]*ContactInfo, len(matches))
-	for i, match := range matches {
-		if len(match) > 1 {
-			atNameList[i] = match[1]
+	Silian_re := regexp.MustCompile(`@([\s\S]+?) `)
+	Silian_matches := Silian_re.FindAllStringSubmatch(Silian_content, -1)
+	Silian_atNameList := make([]string, len(Silian_matches))
+	Silian_rd.AtedMSequence = make([]*ContactInfo, len(Silian_matches))
+	for Silian_i, Silian_match := range Silian_matches {
+		if len(Silian_match) > 1 {
+			Silian_atNameList[Silian_i] = Silian_match[1]
 			// 检查 msg.RoomData 是否为 nil
-			infos, err := rd.GetMembersByNickName(match[1])
-			if err != nil || infos[0] == nil {
-				logging.WarnWithErr(err, "RoomData.GetMembersByNickName fail")
+			Silian_infos, Silian_err := Silian_rd.GetMembersByNickName(Silian_match[1])
+			if Silian_err != nil || Silian_infos[0] == nil {
+				logging.WarnWithErr(Silian_err, "RoomData.GetMembersByNickName fail")
 				continue
 			}
-			rd.AtedMSequence[i] = infos[0]
-			if selfWxid == infos[0].Wxid { // 艾特自身判断
-				rd.IsAtSelf = true
+			Silian_rd.AtedMSequence[Silian_i] = Silian_infos[0]
+			if Silian_selfWxid == Silian_infos[0].Wxid { // 艾特自身判断
+				Silian_rd.IsAtSelf = true
 			}
 		}
 	}
 }
 
-func (rd *RoomData) GetMembers(wxidList ...string) ([]*ContactInfo, error) {
-	var contactInfoList = make([]*ContactInfo, len(rd.Members))
-	if wxidList == nil || len(wxidList) == 0 {
+func (Silian_rd *RoomData) GetMembers(Silian_wxidList ...string) ([]*ContactInfo, error) {
+	var Silian_contactInfoList = make([]*ContactInfo, len(Silian_rd.Members))
+	if Silian_wxidList == nil || len(Silian_wxidList) == 0 {
 		return nil, ErrNull
 	}
-	for i, w := range wxidList {
-		for _, member := range rd.Members {
-			if member.Wxid == w {
-				contactInfoList[i] = member
+	for Silian_i, Silian_w := range Silian_wxidList {
+		for _, Silian_member := range Silian_rd.Members {
+			if Silian_member.Wxid == Silian_w {
+				Silian_contactInfoList[Silian_i] = Silian_member
 			}
 		}
 	}
-	if len(contactInfoList) == 0 {
+	if len(Silian_contactInfoList) == 0 {
 		return nil, ErrNull
 	}
 
-	return contactInfoList, nil
+	return Silian_contactInfoList, nil
 }
 
-func (rd *RoomData) GetMembersNickNameById(wxidList ...string) ([]string, error) {
-	var nicknameList = make([]string, len(wxidList))
-	if len(wxidList) == 0 {
+func (Silian_rd *RoomData) GetMembersNickNameById(Silian_wxidList ...string) ([]string, error) {
+	var Silian_nicknameList = make([]string, len(Silian_wxidList))
+	if len(Silian_wxidList) == 0 {
 		return nil, ErrNull
 	}
-	for i, wxid := range wxidList {
-		for _, member := range rd.Members {
-			if member.Wxid == wxid {
-				nicknameList[i] = member.NickName
+	for Silian_i, Silian_wxid := range Silian_wxidList {
+		for _, Silian_member := range Silian_rd.Members {
+			if Silian_member.Wxid == Silian_wxid {
+				Silian_nicknameList[Silian_i] = Silian_member.NickName
 				break // 找到一个匹配的 wxid 就跳出内层循环
 			}
 		}
 	}
-	if len(nicknameList) == 0 {
+	if len(Silian_nicknameList) == 0 {
 		return nil, ErrNull
 	}
-	return nicknameList, nil
+	return Silian_nicknameList, nil
 }
 
 // GetMembersByNickName 根据用户昵称或者群昵称取对象
-func (rd *RoomData) GetMembersByNickName(nameL ...string) ([]*ContactInfo, error) {
-	var res = make([]*ContactInfo, len(nameL))
-	if len(nameL) == 0 {
+func (Silian_rd *RoomData) GetMembersByNickName(Silian_nameL ...string) ([]*ContactInfo, error) {
+	var Silian_res = make([]*ContactInfo, len(Silian_nameL))
+	if len(Silian_nameL) == 0 {
 		return nil, ErrNull
 	}
-	for i, nickname := range nameL {
-		for _, m := range rd.Members {
-			if m == nil {
+	for Silian_i, Silian_nickname := range Silian_nameL {
+		for _, Silian_m := range Silian_rd.Members {
+			if Silian_m == nil {
 				continue
 			}
-			if m.NickName == nickname || m.Alias == nickname {
-				res[i] = m
+			if Silian_m.NickName == Silian_nickname || Silian_m.Alias == Silian_nickname {
+				Silian_res[Silian_i] = Silian_m
 			}
 		}
 	}
-	if len(res) == 0 {
+	if len(Silian_res) == 0 {
 		return nil, ErrNull
 	}
-	return res, nil
+	return Silian_res, nil
 }
 
 type ContactInfo struct {
@@ -501,9 +501,9 @@ var SpecialUserTypeValues = map[string]SpecialUserType{
 	"fmessage":    SpecialUserTypeFMessage,
 }
 
-func GetSpecialUserType(name string) SpecialUserType {
-	if value, ok := SpecialUserTypeValues[name]; ok {
-		return value
+func GetSpecialUserType(Silian_name string) SpecialUserType {
+	if Silian_value, Silian_ok := SpecialUserTypeValues[Silian_name]; Silian_ok {
+		return Silian_value
 	}
 	return SpecialUserTypeUnknown
 }
